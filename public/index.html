@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Voice da Firma — Karaokê</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top-row">
+        <div class="brand-pill">
+          <span class="pulse-dot"></span>
+          <span>THE VOICE DA FIRMA • KARAOKÊ AO VIVO</span>
+        </div>
+        <div id="juror-status-pill" class="juror-status-pill">
+          👤 Jurado(a): <strong id="header-juror-name">Não identificado</strong>
+        </div>
+        <button id="logout-btn" class="btn-ghost" type="button" hidden>Sair</button>
+      </div>
+
+      <h1>Solte a voz e faça os dados vibrarem!</h1>
+
+      <div class="motivation-card">
+        <div class="motivation-icon" aria-hidden="true">🎤</div>
+        <div class="motivation-content">
+          <p class="motivation-title">Mensagem para os nossos cantores:</p>
+          <p id="motivation-text" class="motivation-text">
+            Aqui no The Voice da Firma, nenhuma voz fica em silêncio! Não precisa ter afinação de estúdio — só coragem e ritmo no coração. Suba no palco, pegue o microfone e brilhe!
+          </p>
+        </div>
+        <button id="next-quote-btn" class="btn-ghost" type="button" title="Ver outra frase motivacional">
+          ✨ Nova dose de coragem
+        </button>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <span class="kpi-label">Cantores no Palco</span>
+          <strong id="kpi-singers" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Votos Computados</span>
+          <strong id="kpi-votes" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pontos Distribuídos</span>
+          <strong id="kpi-points" class="kpi-value">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs card" aria-label="Navegação principal">
+      <button type="button" class="nav-btn active" data-view="stage">🎤 Palco &amp; Votação</button>
+      <button type="button" class="nav-btn" data-view="rankings">🏆 Rankings</button>
+      <button type="button" class="nav-btn" data-view="songs">🎵 Músicas Cadastradas</button>
+      <button type="button" class="nav-btn" data-view="register">🎙️ Cadastrar Cantor</button>
+      <button type="button" class="nav-btn" data-view="jurors">👤 Login dos Jurados</button>
+      <a class="nav-btn nav-link-api" href="/docs" target="_blank" rel="noopener">⚡ API Docs</a>
+    </nav>
+
+    <!-- VIEW: PALCO & VOTAÇÃO -->
+    <section id="view-stage" class="view-panel active">
+      <section class="voter-bar card">
+        <div class="voter-info">
+          <span class="voter-badge">👤 Jurado(a) ativo(a)</span>
+          <p id="voter-auth-status" class="voter-hint">Entre ou crie uma conta para votar. Cada conta tem 1 voto por cantor.</p>
+        </div>
+        <button id="open-juror-login" class="btn-secondary" type="button">Entrar / Criar conta</button>
+      </section>
+
+      <div class="main-grid">
+        <aside class="sidebar">
+          <section class="card register-card">
+            <h2>🎙️ Cadastro Rápido</h2>
+            <p class="section-sub">Vai encarar o microfone? Inscreva-se ou cadastre alguém do time!</p>
+            <form id="singer-form" class="stack-form">
+              <label>
+                <span>Nome do(a) Cantor(a) *</span>
+                <input id="singer-name" type="text" maxlength="80" placeholder="Ex: Ana Silva" required />
+              </label>
+              <label>
+                <span>Música *</span>
+                <input id="singer-song" type="text" maxlength="120" placeholder="Ex: Evidências" required />
+              </label>
+              <label>
+                <span>Artista / Banda</span>
+                <input id="singer-artist" type="text" maxlength="80" placeholder="Ex: Chitãozinho &amp; Xororó" />
+              </label>
+              <button type="submit" class="btn-primary">Subir para o Line-up 🚀</button>
+            </form>
+          </section>
+
+          <section class="card legend-card">
+            <h3>📊 Como funciona a pontuação?</h3>
+            <ul class="legend-list">
+              <li>
+                <span class="tier-tag tier-talent">🌟 Um talento !!</span>
+                <strong class="pts">+5 pts</strong>
+              </li>
+              <li>
+                <span class="tier-tag tier-guitar">🎸 Com um violão, passa !</span>
+                <strong class="pts">+3 pts</strong>
+              </li>
+              <li>
+                <span class="tier-tag tier-tomato">🍅 Jogaria um tomate</span>
+                <strong class="pts">+1 pt</strong>
+              </li>
+            </ul>
+          </section>
+        </aside>
+
+        <section class="leaderboard-section">
+          <div class="section-header">
+            <div>
+              <h2>🎤 Cantores no Palco</h2>
+              <p class="section-sub">Vote em quantos cantores quiser! Atualização automática a cada 8s.</p>
+            </div>
+            <button id="refresh-btn" class="btn-ghost" type="button">↻ Atualizar</button>
+          </div>
+
+          <div id="singers-list" class="singers-list">
+            <div class="empty-state card">
+              <p>Carregando o palco do The Voice da Firma...</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW: RANKINGS -->
+    <section id="view-rankings" class="view-panel">
+      <div class="section-header">
+        <div>
+          <h2>🏆 Rankings Oficiais — The Voice da Firma</h2>
+          <p class="section-sub">Classificação por pontuação total convertida dos votos qualitativos (endpoint <code>/api/rankings</code>).</p>
+        </div>
+        <button id="refresh-rankings-btn" class="btn-ghost" type="button">↻ Atualizar Rankings</button>
+      </div>
+
+      <div id="podium-grid" class="podium-grid"></div>
+
+      <div class="card table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Posição</th>
+              <th>Cantor(a)</th>
+              <th>Música</th>
+              <th>🌟 Talento</th>
+              <th>🎸 Violão</th>
+              <th>🍅 Tomate</th>
+              <th>Votos</th>
+              <th>Média</th>
+              <th>Pontos</th>
+            </tr>
+          </thead>
+          <tbody id="rankings-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW: MÚSICAS CADASTRADAS -->
+    <section id="view-songs" class="view-panel">
+      <div class="section-header">
+        <div>
+          <h2>🎵 Músicas Cadastradas</h2>
+          <p class="section-sub">Todo o repertório inscrito no karaokê (endpoint <code>/api/songs</code>).</p>
+        </div>
+        <div class="songs-toolbar">
+          <input id="songs-search" type="search" placeholder="Buscar música, artista ou cantor..." />
+          <button id="refresh-songs-btn" class="btn-ghost" type="button">↻ Atualizar</button>
+        </div>
+      </div>
+
+      <div id="songs-grid" class="songs-grid"></div>
+    </section>
+
+    <!-- VIEW: CADASTRAR CANTOR -->
+    <section id="view-register" class="view-panel">
+      <div class="card focused-card">
+        <h2>🎙️ Cadastrar Cantor(a) no Karaokê</h2>
+        <p class="section-sub">Inscreva um participante e a música escolhida (endpoint <code>POST /api/singers</code>).</p>
+        <form id="singer-form-full" class="stack-form">
+          <label>
+            <span>Nome do(a) Cantor(a) *</span>
+            <input id="singer-name-full" type="text" maxlength="80" placeholder="Ex: Ana Silva" required />
+          </label>
+          <label>
+            <span>Música *</span>
+            <input id="singer-song-full" type="text" maxlength="120" placeholder="Ex: Evidências" required />
+          </label>
+          <label>
+            <span>Artista / Banda</span>
+            <input id="singer-artist-full" type="text" maxlength="80" placeholder="Ex: Chitãozinho &amp; Xororó" />
+          </label>
+          <button type="submit" class="btn-primary">Cadastrar e Ir para o Palco 🚀</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW: LOGIN DOS JURADOS -->
+    <section id="view-jurors" class="view-panel">
+      <div class="jurors-layout">
+        <div class="card">
+          <h2>👤 Conta de jurado</h2>
+          <p class="section-sub">Crie uma conta com nome e senha ou entre na sua conta existente.</p>
+          <form id="juror-login-form" class="stack-form">
+            <label>
+              <span>Nome *</span>
+              <input id="juror-login-name" type="text" maxlength="80" autocomplete="username" placeholder="Ex: João Pedro" required />
+            </label>
+            <label>
+              <span>Senha *</span>
+              <input id="juror-login-password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required />
+            </label>
+            <button type="submit" class="btn-primary">Entrar 🎧</button>
+            <p class="section-sub">Ainda não tem conta? <button id="show-register-form" class="btn-ghost" type="button">Criar conta</button></p>
+          </form>
+          <form id="juror-register-form" class="stack-form" hidden>
+            <label>
+              <span>Nome *</span>
+              <input id="juror-register-name" type="text" maxlength="80" autocomplete="username" placeholder="Ex: João Pedro" required />
+            </label>
+            <label>
+              <span>Senha (mínimo 8 caracteres) *</span>
+              <input id="juror-register-password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+            </label>
+            <button type="submit" class="btn-primary">Criar conta 🎤</button>
+            <p class="section-sub">Já tem conta? <button id="show-login-form" class="btn-ghost" type="button">Fazer login</button></p>
+          </form>
+          <p id="juror-logged-in" class="section-sub" hidden>Você já está conectado.</p>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h3>🎧 Jurados Conectados</h3>
+              <p class="section-sub">Lista de jurados registrados (endpoint <code>GET /api/jurors</code>).</p>
+            </div>
+            <button id="refresh-jurors-btn" class="btn-ghost" type="button">↻ Atualizar</button>
+          </div>
+          <div id="jurors-list" class="jurors-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
